@@ -1,0 +1,97 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amit's Personal Portfolio</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --accent: #38bdf8;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 { color: var(--accent); }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .tech {
+            display: inline-block;
+            background: #0ea5e9;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Amit's Engineering Portfolio</h1>
+            <p>Welcome! The cards below are being fetched dynamically from my Node.js REST API layer.</p>
+        </header>
+
+        <main>
+            <div id="projects-grid" class="grid">
+                <p>Connecting to backend API...</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Directly fetching data from your live Express server running on port 5000
+        async function fetchPortfolio() {
+            const grid = document.getElementById('projects-grid');
+            try {
+                const response = await fetch('http://localhost:5000/api/projects');
+                const result = await response.json();
+                
+                if(result.success && result.data.length > 0) {
+                    grid.innerHTML = result.data.map(project => `
+                        <div class="card">
+                            <h3>${project.title}</h3>
+                            <p>${project.description}</p>
+                            <div>
+                                ${project.techStack.map(t => `<span class="tech">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    grid.innerHTML = '<p>No projects found in database setup.</p>';
+                }
+            } catch (error) {
+                grid.innerHTML = '<p style="color: #ef4444;">Could not link to backend server. Make sure node server.js is actively running.</p>';
+            }
+        }
+        fetchPortfolio();
+    </script>
+</body>
+</html>
